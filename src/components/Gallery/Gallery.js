@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { storage } from '../../firebase';
+import { storage } from '../../firebaseConfig';
 import { getDownloadURL, ref } from 'firebase/storage';
 import imageList from '../Data/ImageList.json';
 import './Gallery.css';
@@ -14,6 +14,13 @@ const Gallery = () => {
 
   const fetchImages = useCallback(async () => {
     setIsLoading(true); // Activa el loading cada vez que se haga una nueva búsqueda
+    if (!storage) {
+      setImageUrls([]);
+      setError("La galería requiere configuración de Firebase en .env.local.");
+      setIsLoading(false);
+      return;
+    }
+
     const imageNames = imageList[selectedLeague];
     const urls = [];
 
