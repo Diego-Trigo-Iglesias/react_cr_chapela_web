@@ -2,6 +2,13 @@
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Firebase gallery
+
+Copy `.env.example` to `.env.local` and fill in the Firebase web app configuration
+values. Restart the development server after changing the file. The app builds
+without Firebase credentials; the gallery displays a configuration message until
+they are provided.
+
 ## Available Scripts
 
 In the project directory, you can run:
