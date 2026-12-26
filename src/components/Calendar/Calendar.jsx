@@ -1,11 +1,9 @@
 import React, { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import competitions from "../Data/Competitions";
 import './Calendar.css';
 
 const Calendar = () => {
-  const { id } = useParams();
-  const navigate = useNavigate();
   const [categoryFilter, setCategoryFilter] = useState("");
   const [genderFilter, setGenderFilter] = useState("");
   const [leagueFilter, setLeagueFilter] = useState("");
@@ -18,8 +16,6 @@ const Calendar = () => {
 
     return categoryMatch && genderMatch && leagueMatch;
   });
-
-  const eventDetail = id ? competitions.find(comp => comp.id === parseInt(id)) : null;
 
   // Función para restablecer todos los filtros
   const resetFilters = () => {
@@ -62,47 +58,27 @@ const Calendar = () => {
         </button>
       </div>
 
-      {/* Botón para volver atrás si estamos en la vista de un evento específico */}
-      {eventDetail && (
-        <button onClick={() => navigate("/calendar")}>
-          Volver a Calendario
-        </button>
-      )}
-
       {/* Mostrar competiciones filtradas */}
       <div className="competition-list">
-        {eventDetail ? (
-          <div className="competition-card">
-            <h3>{eventDetail.name}</h3>
-            <p>Fecha: {eventDetail.date}</p>
-            <p>Horario: {eventDetail.time}</p>
-            <p>Lugar: {eventDetail.location}</p>
-            <p>Categorías: {eventDetail.categories.join(", ")}</p>
-            <p>Géneros: {eventDetail.genders.join(", ")}</p>
-            <p>Liga: {eventDetail.league}</p>
-            <p>Tipo de prueba: {eventDetail.level}</p>
-          </div>
+        {filteredCompetitions.length > 0 ? (
+          filteredCompetitions.map(competition => (
+            <Link
+              key={competition.id}
+              to={`/calendar/${competition.id}`}
+              className="competition-card"
+            >
+              <h3>{competition.name}</h3>
+              <p>Fecha: {competition.date}</p>
+              <p>Horario: {competition.time}</p>
+              <p>Lugar: {competition.location}</p>
+              <p>Categorías: {competition.categories.join(", ")}</p>
+              <p>Géneros: {competition.genders.join(", ")}</p>
+              <p>Liga: {competition.league}</p>
+              <p>Tipo de prueba: {competition.level}</p>
+            </Link>
+          ))
         ) : (
-          filteredCompetitions.length > 0 ? (
-            filteredCompetitions.map(competition => (
-              <div
-                key={competition.id}
-                className="competition-card"
-                onClick={() => navigate(`/calendar/${competition.id}`)}
-              >
-                <h3>{competition.name}</h3>
-                <p>Fecha: {competition.date}</p>
-                <p>Horario: {competition.time}</p>
-                <p>Lugar: {competition.location}</p>
-                <p>Categorías: {competition.categories.join(", ")}</p>
-                <p>Géneros: {competition.genders.join(", ")}</p>
-                <p>Liga: {competition.league}</p>
-                <p>Tipo de prueba: {competition.level}</p>
-              </div>
-            ))
-          ) : (
-            <p className="no-competitions">No se encontraron competiciones.</p>
-          )
+          <p className="no-competitions">No se encontraron competiciones.</p>
         )}
       </div>
     </div>

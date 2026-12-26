@@ -22,11 +22,11 @@ const Header = () => {
     <header className={`header ${isOpen ? 'is-open' : ''}`}>
       <div className="navbar">
         <div className="logo-container">
-          <a href="/" {...linkProps}>
-            <img src="icon.png" alt="Escudo del Club Deportivo" className="logo" />
-          </a>
+          <Link to="/">
+            <img src="/icon.png" alt="Escudo del Club Deportivo" className="logo" />
+          </Link>
           <a href={wofcoUrl} {...linkProps}>
-            <img src="wofco.png" alt="Logo de Wofco Ltd." className="logo wofco-logo" />
+            <img src="/wofco.png" alt="Logo de Wofco Ltd." className="logo wofco-logo" />
           </a>
         </div>
 
@@ -35,14 +35,21 @@ const Header = () => {
           <a href={instagramUrl} {...linkProps}>Instagram</a>
         </div>
 
-        <button className="menu-button" onClick={toggleMenu}>
+        <button
+          type="button"
+          className="menu-button"
+          onClick={toggleMenu}
+          aria-label={isOpen ? "Cerrar menú" : "Abrir menú"}
+          aria-expanded={isOpen}
+          aria-controls="main-menu"
+        >
           <div className={`line ${isOpen ? 'open' : ''}`}></div>
           <div className={`line ${isOpen ? 'open' : ''}`}></div>
           <div className={`line ${isOpen ? 'open' : ''}`}></div>
         </button>
       </div>
 
-      <nav className="dropdown">
+      <nav id="main-menu" className="dropdown">
         <Link to="/" onClick={toggleMenu}>Home</Link>
         <Link to="/calendar" onClick={toggleMenu}>Calendario</Link>
         <Link to="/history" onClick={toggleMenu}>Historia</Link>

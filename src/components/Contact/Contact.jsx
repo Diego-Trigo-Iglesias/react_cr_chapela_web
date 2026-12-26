@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { openMailto } from "../../utils/mailto";
 import "./Contact.css";
 
 const Contact = () => {
@@ -8,8 +9,7 @@ const Contact = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const mailtoLink = `mailto:crchapela@hotmail.com?subject=Mensaje desde el formulario&body=Email: ${email}%0D%0AMensaje: ${message}`;
-    window.location.href = mailtoLink;
+    openMailto("Mensaje desde el formulario", [`Email: ${email}`, `Mensaje: ${message}`]);
     setSubmitted(true);
     setEmail('');
     setMessage('');
@@ -45,8 +45,8 @@ const Contact = () => {
         <a href="tel:986452976">986 45 29 76</a> - <a href="tel:650457711">650 45 77 11</a>
       </div>
       {submitted && (
-        <div className="confirmation-banner">
-          Correo enviado, nos pondremos en contacto contigo lo antes posible.
+        <div className="confirmation-banner" role="status">
+          Se ha abierto tu cliente de correo. Envía el mensaje desde ahí para que nos llegue.
         </div>
       )}
     </div>

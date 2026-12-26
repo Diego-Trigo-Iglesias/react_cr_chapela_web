@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import products from "../Data/Products";
+import { openMailto } from "../../utils/mailto";
 import "./Merchandising.css";
 
 const Merchandising = () => {
   const [selectedProducts, setSelectedProducts] = useState([]);
   const [quantities, setQuantities] = useState({});
+  const [sizes, setSizes] = useState({});
   const [addedMessages, setAddedMessages] = useState({});
   const [showSummary, setShowSummary] = useState(false);
   const [userName, setUserName] = useState("");
@@ -12,15 +14,16 @@ const Merchandising = () => {
 
   const handleAddToCart = (product) => {
     const quantity = quantities[product.id] || 0;
-    if (product.sizes.length > 0 && !product.selectedSize) {
+    const size = sizes[product.id] || "";
+    if (product.sizes.length > 0 && !size) {
       alert("Por favor, selecciona una talla.");
       return;
     }
 
     if (quantity > 0) {
-      const productWithQuantity = { ...product, quantity };
-      setSelectedProducts((prev) => [...prev, productWithQuantity]);
+      setSelectedProducts((prev) => [...prev, { ...product, quantity, size }]);
       setQuantities((prev) => ({ ...prev, [product.id]: 0 }));
+      setSizes((prev) => ({ ...prev, [product.id]: "" }));
       setAddedMessages((prev) => ({ ...prev, [product.id]: `Añadido ${product.name} al carrito.` }));
 
       setTimeout(() => {
@@ -46,6 +49,7 @@ const Merchandising = () => {
       contactInfo,
       products: selectedProducts.map(product => ({
         name: product.name,
+        size: product.size,
         quantity: product.quantity,
         price: product.price.toFixed(2),
         total: (product.quantity * product.price).toFixed(2),
@@ -55,17 +59,21 @@ const Merchandising = () => {
 
     // Crear el cuerpo del correo con los detalles de la compra
     const productDetails = purchaseSummary.products.map(
-      (product) => `Producto: ${product.name}, Cantidad: ${product.quantity}, Precio: ${product.price} €, Total: ${product.total} €`
-    ).join("%0D%0A");
+      (product) => `Producto: ${product.name}, ${product.size ? `Talla: ${product.size}, ` : ""}Cantidad: ${product.quantity}, Precio: ${product.price} €, Total: ${product.total} €`
+    );
 
-    const mailtoLink = `mailto:crchapela@hotmail.com?subject=Resumen de Compra&body=Nombre: ${userName}%0D%0AContacto: ${contactInfo}%0D%0A${productDetails}%0D%0ATotal de la compra: ${purchaseSummary.totalPrice} €`;
-
-    window.location.href = mailtoLink;
+    openMailto("Resumen de Compra", [
+      `Nombre: ${userName}`,
+      `Contacto: ${contactInfo}`,
+      ...productDetails,
+      `Total de la compra: ${purchaseSummary.totalPrice} €`,
+    ]);
 
     // Reiniciar el formulario y el carrito
     setSelectedProducts([]);
     setShowSummary(false);
     setQuantities({});
+    setSizes({});
     setUserName("");
     setContactInfo("");
   };
@@ -90,11 +98,10 @@ const Merchandising = () => {
                   <label htmlFor={`size-${product.id}`}>Talla:</label>
                   <select
                     id={`size-${product.id}`}
-                    onChange={(e) => {
-                      const selectedSize = e.target.value;
-                      product.selectedSize = selectedSize;
-                    }}
-                    defaultValue=""
+                    value={sizes[product.id] || ""}
+                    onChange={(e) =>
+                      setSizes((prev) => ({ ...prev, [product.id]: e.target.value }))
+                    }
                   >
                     <option value="" disabled>
                       Selecciona una talla
@@ -144,7 +151,7 @@ const Merchandising = () => {
           <ul>
             {selectedProducts.map((product, index) => (
               <li key={index}>
-                {product.name} - {product.quantity} x {product.price} €
+                {product.name}{product.size && ` (talla ${product.size})`} - {product.quantity} x {product.price} €
               </li>
             ))}
           </ul>
