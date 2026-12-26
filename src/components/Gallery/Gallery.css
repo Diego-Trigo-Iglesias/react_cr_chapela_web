@@ -58,6 +58,9 @@ h1 {
   border: none;
   box-sizing: border-box;
   background-color: rgba(0, 0, 0, 0.8); /* Fondo oscuro para el modal */
+}
+
+.modal[open] {
   display: flex;
   align-items: center;
   justify-content: center;
