@@ -36,7 +36,7 @@ const Home = () => {
     <div className="home-container">
       <header className="home-header">
         <h1 className="overlay-text">Club de Remo Chapela</h1>
-        <img src="wave.jpg" alt="Ola" className="wave-image" />
+        <img src="/wave.jpg" alt="Ola" className="wave-image" />
         <p>Excelencia en el deporte desde 1984</p>
       </header>
 

@@ -27,7 +27,6 @@ const App = () => {
         <Route path="/partner" element={<Partner />} />
         <Route path="/results" element={<Results />} />
         <Route path="/team" element={<Team />} />
-        <Route path="/gallery" element={<Gallery />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Navigate to="/" />} /> {/*ruta no definida redirige a home*/}
       </Routes>
