@@ -1,109 +1,119 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { storage } from '../../firebaseConfig';
 import { getDownloadURL, ref } from 'firebase/storage';
 import imageList from '../Data/ImageList.json';
 import './Gallery.css';
 
+const PAGE_SIZE = 5;
+
 const Gallery = () => {
+  // Página que se está pidiendo; un objeto nuevo permite reintentar la misma tras un error.
+  const [request, setRequest] = useState({ league: 'femenina', offset: 0 });
   const [imageUrls, setImageUrls] = useState([]);
   const [error, setError] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null);
-  const [selectedLeague, setSelectedLeague] = useState('femenina');
-  const [visibleImages, setVisibleImages] = useState(5); // Cantidad inicial de imágenes visibles
-  const [isLoading, setIsLoading] = useState(true); // Inicia con true para mostrar el GIF al cargar la página
+  const dialogRef = useRef(null);
 
-  const fetchImages = useCallback(async () => {
-    setIsLoading(true); // Activa el loading cada vez que se haga una nueva búsqueda
+  const { league } = request;
+  const hasMore = imageUrls.length < imageList[league].length;
+
+  useEffect(() => {
     if (!storage) {
-      setImageUrls([]);
-      setError("La galería requiere configuración de Firebase en .env.local.");
+      console.error('Galería sin configurar: faltan las variables REACT_APP_FIREBASE_* en el build.');
+      setError("La galería no está disponible en este momento.");
       setIsLoading(false);
       return;
     }
 
-    const imageNames = imageList[selectedLeague];
-    const urls = [];
-
-    try {
-      for (const name of imageNames) {
-        const imageRef = ref(storage, `/${selectedLeague}/${name}`);
-        const url = await getDownloadURL(imageRef);
-        urls.push(url);
-      }
-      setImageUrls(urls);
-      setError('');
-    } catch (err) {
-      console.error(err);
-      setError("Error al cargar las imágenes.");
-    }
-    setIsLoading(false); // Desactiva el loading una vez que las imágenes están cargadas
-  }, [selectedLeague]);
-
-  useEffect(() => {
-    fetchImages();
-  }, [fetchImages]);
-
-  // Carga más imágenes y activa el estado de loading
-  useEffect(() => {
-    if (visibleImages < imageUrls.length) {
+    // Si cambia la liga o se desmonta el componente, se descarta esta respuesta.
+    let cancelled = false;
+    const { league, offset } = request;
+    const loadPage = async () => {
       setIsLoading(true);
-      setTimeout(() => {
-        setVisibleImages((prevVisible) => prevVisible + 5);
-        setIsLoading(false);
-      }, 1000); // Ajusta el tiempo según tus necesidades
-    }
-  }, [visibleImages, imageUrls]);
+      setError('');
+      try {
+        const names = imageList[league].slice(offset, offset + PAGE_SIZE);
+        const urls = await Promise.all(
+          names.map((name) => getDownloadURL(ref(storage, `/${league}/${name}`)))
+        );
+        if (!cancelled) setImageUrls((prev) => [...prev.slice(0, offset), ...urls]);
+      } catch (err) {
+        if (cancelled) return;
+        console.error(err);
+        setError("Error al cargar las imágenes.");
+      }
+      if (!cancelled) setIsLoading(false);
+    };
+    loadPage();
 
-  const openImage = (url) => {
-    setSelectedImage(url);
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, [request]);
 
-  const closeImage = () => {
-    setSelectedImage(null);
-  };
+  // showModal() se encarga de Escape, de atrapar el foco y de devolverlo a la miniatura.
+  useEffect(() => {
+    if (selectedImage) dialogRef.current.showModal();
+  }, [selectedImage]);
 
   const handleFilterChange = (event) => {
-    setSelectedLeague(event.target.value);
-    setVisibleImages(5); // Reinicia la cantidad de imágenes visibles al cambiar de liga
+    setImageUrls([]);
+    setRequest({ league: event.target.value, offset: 0 });
   };
+
+  const loadMore = () => setRequest({ league, offset: imageUrls.length });
 
   return (
     <div>
       <h1>Galería</h1>
-      {error && <p>Error: {error}</p>}
+      {error && <p className="gallery-error" role="alert">{error}</p>}
 
       <div className="filter">
         <label htmlFor="league">Selecciona una liga: </label>
-        <select id="league" value={selectedLeague} onChange={handleFilterChange}>
+        <select id="league" value={league} onChange={handleFilterChange}>
           <option value="femenina">Femenina</option>
           <option value="ligab">Liga B</option>
           <option value="ligaa">Liga A</option>
         </select>
       </div>
 
-      {isLoading ? (
+      <div className="gallery">
+        {imageUrls.map((url, index) => (
+          <button
+            key={url}
+            type="button"
+            className="thumbnail"
+            onClick={() => setSelectedImage({ url, alt: `Imagen ${index + 1}` })}
+          >
+            <img src={url} alt={`Imagen ${index + 1}`} loading="lazy" />
+          </button>
+        ))}
+      </div>
+
+      {isLoading && (
         <div className="loading-container">
           <img src="/loading.gif" alt="Cargando..." className="loading-gif" />
         </div>
-      ) : (
-        <div className="gallery">
-          {imageUrls.slice(0, visibleImages).map((url, index) => (
-            <img 
-              key={index} 
-              src={url} 
-              alt={`Imagen ${index + 1}`} 
-              className="thumbnail" 
-              loading="lazy"
-              onClick={() => openImage(url)}
-            />
-          ))}
+      )}
+
+      {storage && !isLoading && hasMore && (
+        <div className="load-more">
+          <button type="button" onClick={loadMore}>{error ? 'Reintentar' : 'Ver más'}</button>
         </div>
       )}
 
       {selectedImage && (
-        <div className="modal" onClick={closeImage}>
-          <img src={selectedImage} alt="Imagen grande" className="large-image" />
-        </div>
+        <dialog
+          ref={dialogRef}
+          className="modal"
+          aria-label={selectedImage.alt}
+          onClick={() => dialogRef.current.close()}
+          onClose={() => setSelectedImage(null)}
+        >
+          <img src={selectedImage.url} alt={selectedImage.alt} className="large-image" />
+          <button type="button" className="modal-close" aria-label="Cerrar imagen">×</button>
+        </dialog>
       )}
     </div>
   );
