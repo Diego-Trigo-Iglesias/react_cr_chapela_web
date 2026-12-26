@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { openMailto } from "../../utils/mailto";
 import "./Partner.css";
 
 const Partner = () => {
@@ -9,8 +10,7 @@ const Partner = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    const mailtoLink = `mailto:crchapela@hotmail.com?subject=Solicitud para hacerse socio&body=Nombre: ${name}%0D%0ACorreo: ${email}%0D%0AMensaje: ${message}`;
-    window.location.href = mailtoLink;
+    openMailto("Solicitud para hacerse socio", [`Nombre: ${name}`, `Correo: ${email}`, `Mensaje: ${message}`]);
     setSubmitted(true);
     setName('');
     setEmail('');
@@ -53,8 +53,8 @@ const Partner = () => {
         <button type="submit">Enviar solicitud</button>
       </form>
       {submitted && (
-        <div className="confirmation-banner">
-          Solicitud enviada, nos pondremos en contacto contigo pronto.
+        <div className="confirmation-banner" role="status">
+          Se ha abierto tu cliente de correo. Envía el mensaje desde ahí para completar la solicitud.
         </div>
       )}
     </div>

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import products from "../Data/Products";
+import { openMailto } from "../../utils/mailto";
 import "./Merchandising.css";
 
 const Merchandising = () => {
@@ -56,11 +57,14 @@ const Merchandising = () => {
     // Crear el cuerpo del correo con los detalles de la compra
     const productDetails = purchaseSummary.products.map(
       (product) => `Producto: ${product.name}, Cantidad: ${product.quantity}, Precio: ${product.price} €, Total: ${product.total} €`
-    ).join("%0D%0A");
+    );
 
-    const mailtoLink = `mailto:crchapela@hotmail.com?subject=Resumen de Compra&body=Nombre: ${userName}%0D%0AContacto: ${contactInfo}%0D%0A${productDetails}%0D%0ATotal de la compra: ${purchaseSummary.totalPrice} €`;
-
-    window.location.href = mailtoLink;
+    openMailto("Resumen de Compra", [
+      `Nombre: ${userName}`,
+      `Contacto: ${contactInfo}`,
+      ...productDetails,
+      `Total de la compra: ${purchaseSummary.totalPrice} €`,
+    ]);
 
     // Reiniciar el formulario y el carrito
     setSelectedProducts([]);
